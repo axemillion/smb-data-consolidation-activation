@@ -17,7 +17,13 @@ def build_args(description: str):
     group   = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--dataset", help="Ingest named dataset (datasets.yaml)")
     group.add_argument("--all", action="store_true", help="Ingest all (datasets.yaml)")
+    parser.add_argument("--dry-run", action="store_true", help="Preview actions without performing")
     return parser.parse_args()
+
+def get_scoped_datasets(args, datasets):
+    if args.all:
+        return datasets["datasets"]
+    return {args.dataset: datasets["datasets"][args.dataset]}
 
 PROJECT_ROOT        = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "datasets.yaml"
@@ -68,6 +74,14 @@ def get_unprocessed_files(local_dir: Path) -> list[Path]:
         files.append(file_path)
     return files
 
+def get_uploaded_files(local_dir: Path) -> list[Path]:
+    files   = []
+    for file_path in local_dir.glob("*"):
+        if not file_path.is_file():
+            continue
+        if get_tag(file_path) == "uploaded":
+            files.append(file_path)
+    return files
 
 def archive_dataset(dataset_name: str, dropzone_path: str, archive_dir: str, unique_id: str) -> bool:
     """

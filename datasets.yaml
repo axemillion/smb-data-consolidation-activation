@@ -3,14 +3,14 @@
 # add entries here to onboard new datasets
 
 s3:
-  bucket: ngc-nvp-data-consolidation-activation
+  bucket: ngc-nvp-data-389708013053-us-west-2-an
 
 datasets:
 # sample dataset, will need to add real sets when implemented
   ngc_payroll:
     retention_count: null
     company: ngc
-    local_dir: data/ngc/ngc_payroll/
+    local_dir: data/ngc_payroll/
       # ingest_date will be appended at runtime    
     s3_prefix: raw/ngc/ngc_payroll/
     description: example of formatting for including future datasets
@@ -18,6 +18,6 @@ datasets:
   nvp_rent_roll:
     retention_count: null
     company: nvp
-    local_dir: data/nvp/nvp_rent_roll/
+    local_dir: data/nvp_rent_roll/
     s3_prefix: raw/nvp/nvp_rent_roll/
     description: example of formatting for including future datasets

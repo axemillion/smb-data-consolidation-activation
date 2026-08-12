@@ -10,14 +10,15 @@ PROJECT_ROOT    = Path(__file__).resolve().parent.parent
 DROPZONE_DIR    = PROJECT_ROOT / "data" / "dropzone"
 ARCHIVE_DIR     = PROJECT_ROOT / "data" / "archive"
 
-def get_datasets_to_promote(args, datasets):
-    if args.all:
-        return datasets["datasets"]
-    return {args.dataset: datasets["datasets"][args.dataset]}
 
-def promote_file(file_path: Path, dataset_name: str, local_dir: Path) -> bool:
+def promote_file(file_path: Path, dataset_name: str, local_dir: Path, dry_run: bool) -> bool:
     try:
         unique_id   = uuid.uuid4().hex
+        dest = local_dir / f"{unique_id}_{file_path.name}"
+
+        if dry_run:
+            logger.info(f"[dry-run] would archive+promote {file_path} -> {dest}")
+            return True
 
         archived    = utils.archive_dataset(dataset_name, str(file_path), str(ARCHIVE_DIR), unique_id)
         if not archived:
@@ -25,7 +26,6 @@ def promote_file(file_path: Path, dataset_name: str, local_dir: Path) -> bool:
             return False
 
         #uuid makes it unlikely for a collision but safety first!
-        dest = local_dir / f"{unique_id}_{file_path.name}"
         if dest.exists():
             logger.error(f"Destination collision, move not completes for {file_path}")
             return False
@@ -43,13 +43,13 @@ def run_promotion():
     mode        = "--all" if args.all else f"--dataset {args.dataset}"
     datasets    = utils.load_datasets()    
 
-    logger.info(f"Run as {mode}")
+    logger.info(f"Run as {mode}{' [dry_run]' if args.dry_run else ''}")
 
     if args.dataset and args.dataset not in datasets["datasets"]:
         logger.error(f"Unknown dataset {args.dataset}")
         sys.exit(f"run_promotion: unknown dataset {args.dataset}")
 
-    to_promote = get_datasets_to_promote(args, datasets)
+    to_promote = utils.get_scoped_datasets(args, datasets)
 
     files_succeeded = []
     files_failed    = []

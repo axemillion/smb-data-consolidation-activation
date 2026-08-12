@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 def provision_directories(datasets: dict) -> None:
-    for dataset_name, dataset_config in datasets.items():
+    for dataset_name, dataset_config in datasets["datasets"].items():
         dropzone_dir = PROJECT_ROOT / "data" / "dropzone" / dataset_name
         archive_dir = PROJECT_ROOT / "data" / "archive" / dataset_name
         local_dir = PROJECT_ROOT / Path(dataset_config["local_dir"])
