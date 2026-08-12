@@ -8,7 +8,7 @@ logger  = logging.getLogger(__name__)
 def delete_file(file_path: Path, dry_run: bool) -> bool:
     try:
         if dry_run:
-            logger.info(f"[dry_run] would delete: {file_path}")
+            logger.info(f"[dry-run] would delete: {file_path}")
             return True
 
         file_path.unlink()
@@ -24,10 +24,10 @@ def run_cleanup():
     mode        = "--all" if args.all else f"--dataset {args.dataset}"
     datasets    = utils.load_datasets()
 
-    logger.info(f"Run as {mode}{' [dry_run]' if args.dry_run else ''}")
+    logger.info(f"Run as {mode}{' [dry-run]' if args.dry_run else ''}")
 
-    if args.dataset and args,dataset not in datasets["datasets"]:
-        logger.error(f"Unknown dataset {args.datasets["datasets"]}")
+    if args.dataset and args.dataset not in datasets["datasets"]:
+        logger.error(f"Unknown dataset {args.datasets}")
         sys.exit(f"run_cleanup: unknown dataset {args.dataset}")
 
     to_clean        = utils.get_scoped_datasets(args, datasets)
@@ -38,7 +38,7 @@ def run_cleanup():
     for name, dataset_config in to_clean.items():
         local_dir = Path(dataset_config["local_dir"])
 
-        for file_path in utils.get_unprocessed_files(local_dir):
+        for file_path in utils.get_uploaded_files(local_dir):
             if delete_file(file_path, args.dry_run):
                 files_succeeded.append(file_path.name)
             else:

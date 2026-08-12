@@ -43,7 +43,7 @@ def run_promotion():
     mode        = "--all" if args.all else f"--dataset {args.dataset}"
     datasets    = utils.load_datasets()    
 
-    logger.info(f"Run as {mode}{' [dry_run]' if args.dry_run else ''}")
+    logger.info(f"Run as {mode}{' [dry-run]' if args.dry_run else ''}")
 
     if args.dataset and args.dataset not in datasets["datasets"]:
         logger.error(f"Unknown dataset {args.dataset}")
@@ -62,7 +62,7 @@ def run_promotion():
             if not file_path.is_file():
                 continue
 
-            if promote_file(file_path, name, local_dir):
+            if promote_file(file_path, name, local_dir, args.dry_run):
                 files_succeeded.append(file_path.name)
             else:
                 files_failed.append(file_path.name)
